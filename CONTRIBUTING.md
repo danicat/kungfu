@@ -10,11 +10,12 @@ for more information on using pull requests.
 
 ## Testing
 
-Before opening a pull request, run the test suite with the race detector:
+Before opening a pull request, run the test suite with the race detector (GitHub Actions CI also runs formatting, module tidiness, vet, race tests, cross-OS builds, `golangci-lint` with `gosec`, and `SKILL.md` SHA-256 digest verification on pushes and pull requests):
 
 ```bash
 go test -race ./...
 go vet ./...
+golangci-lint run ./...
 ```
 
 ## Releasing
@@ -56,6 +57,11 @@ Follow these steps to cut a new release `vX.Y.Z`:
    ```bash
    NOTES=$(awk '/^## vX\.Y\.Z/{flag=1; next} /^## /{flag=0} flag' CHANGELOG.md)
    gh release create vX.Y.Z --title "vX.Y.Z" --notes "${NOTES}"
+   ```
+6. **Refresh your local global `kungfu` skill install** so your agent sessions pick up the newly tagged `SKILL.md` (at `~/.agents/skills/kungfu/SKILL.md`):
+   ```bash
+   kungfu update -g kungfu
+   kungfu status -g kungfu
    ```
 
 ## Disclaimer

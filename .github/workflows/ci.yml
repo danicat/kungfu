@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Format, Test & Cross-Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check formatting (gofmt)
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted Go files:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Check module tidiness
+        run: go mod tidy -diff
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test with race detector
+        run: go test -race -count=1 ./...
+
+      - name: Cross-OS build verification
+        run: |
+          GOOS=linux GOARCH=amd64 go build ./...
+          GOOS=darwin GOARCH=arm64 go build ./...
+          GOOS=windows GOARCH=amd64 go build ./...
+
+      - name: Verify SKILL.md SHA-256 digest
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, sys
+
+          manifest = json.loads(pathlib.Path(".well-known/agent-skills/index.json").read_text(encoding="utf-8"))
+          entries = [s for s in manifest.get("skills", []) if s.get("name") == "kungfu"]
+          if len(entries) != 1:
+              sys.exit(f"expected 1 kungfu entry in index.json, found {len(entries)}")
+
+          expected = entries[0].get("digest", "")
+          actual = "sha256:" + hashlib.sha256(pathlib.Path("skills/kungfu/SKILL.md").read_bytes()).hexdigest()
+          if actual != expected:
+              sys.exit(f"SKILL.md digest mismatch: index.json={expected} actual={actual}")
+          print(f"OK: skills/kungfu/SKILL.md matches index.json ({actual})")
+          PY
+
+  lint:
+    name: golangci-lint (with gosec)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: latest
