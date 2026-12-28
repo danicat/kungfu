@@ -37,3 +37,6 @@ Thumbs.db
 .agents/
 .godoctor/
 
+# Local demo recordings
+docs/demo.mp4
+

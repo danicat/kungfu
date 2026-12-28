@@ -22,6 +22,16 @@ Verify the installation:
 kungfu --version
 ```
 
+## Demo
+
+A self-contained [Charm VHS](https://github.com/charmbracelet/vhs) script lives at [`docs/demo.tape`](docs/demo.tape). It runs inside an isolated offline sandbox and shows the full agent loop: installing the `kungfu` gateway skill once to register shortcut syntax, streaming a domain skill and running its helper script on demand, and verifying zero workspace bloat.
+
+Render the terminal demo locally:
+
+```bash
+vhs docs/demo.tape
+```
+
 ## Commands
 
 ### Search skills (`find`)
