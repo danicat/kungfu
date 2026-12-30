@@ -449,6 +449,10 @@ func tryFetchManifest(ctx context.Context, target *GitHubTarget, ref, catPath st
 			if !isValidGitHubPathOrRef(rel) {
 				return nil, fmt.Errorf("invalid relative skill URL %q in %s", m.Items[i].URL, rawURL)
 			}
+			// Agent Skills v0.2.0 resolves relative artifacts beside the index.
+			if m.Schema == AgentSkillsDiscoverySchemaV020 && !strings.HasPrefix(m.Items[i].URL, "/") {
+				rel = strings.TrimSuffix(catPath, "index.json") + rel
+			}
 			m.Items[i].URL = buildGitHubRawURL(target.Owner, target.Repo, ref, rel)
 		} else if m.Items[i].URL != "" {
 			if _, err := ValidateRemoteURL(m.Items[i].URL, allowLoopback); err != nil {
