@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "\"I know Kung Fu!\": Activate this skill to acquire knowledge about anything immediately. It teaches how to discover skills with keywords, JIT load skills into context, load reference guides and assets, execute companion scripts, and use the KungFu pair-programming shortcut dialect. When encountering unknown commands, niche domains, or ::notation, activate kungfu.",
       "url": "https://raw.githubusercontent.com/danicat/kungfu/main/skills/kungfu/SKILL.md",
-      "digest": "sha256:9f56aa1d5a1218b88c4d1cfdbd4ce14e3e0be6f4cdb4bbf9748dda9bb0bd4c85"
+      "digest": "sha256:85d1d517ad4e96a1e0b014e7122e0e9bcf16877c84c39192510bf2b7a637c861"
     }
   ]
 }

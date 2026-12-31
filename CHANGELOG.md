@@ -2,6 +2,17 @@
 
 All notable changes to `kungfu` are documented in this file.
 
+## v0.9.2 - 2026-12-31
+
+### Added
+
+- Added a GitHub Actions CI workflow that checks Go formatting, module tidiness, `go vet`, race-detector tests, cross-OS builds (Linux, macOS, Windows), `golangci-lint` with `gosec`, and `SKILL.md` SHA-256 digest matching against `.well-known/agent-skills/index.json`.
+- Added a self-contained offline Charm VHS terminal demo script (`docs/demo.tape`) and a matching Demo section in `README.md`.
+
+### Changed
+
+- Updated `CONTRIBUTING.md` to include `golangci-lint` in pre-PR testing and a post-release step to refresh the global `kungfu` skill install.
+
 ## v0.9.1 - 2026-11-26
 
 ### Fixed
