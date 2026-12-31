@@ -17,6 +17,7 @@ package catalog
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -652,6 +653,43 @@ func TestFetchGitHubCatalog_WellKnownAgentSkillsIndexJSON(t *testing.T) {
 	}
 	if len(m.Items) != 1 || m.Items[0].Name != "kungfu" || m.Items[0].Version != "0.6.0" {
 		t.Fatalf("unexpected items from well-known index.json: %+v", m.Items)
+	}
+}
+
+func TestFetchGitHubCatalog_RelativeArchiveURLs(t *testing.T) {
+	t.Parallel()
+
+	const manifest = `{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {"name":"one","type":"archive","description":"One","url":"one.zip","digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"name":"two","type":"archive","description":"Two","url":"./files/two.zip","digest":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    {"name":"three","type":"archive","description":"Three","url":"/files/three.zip","digest":"sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}
+  ]
+}`
+	const root = "https://raw.githubusercontent.com/example/guides/v1/"
+	for _, prefix := range []string{"", "docs/"} {
+		dir := root + prefix + ".well-known/agent-skills/"
+		client := &http.Client{Transport: roundTripperFunc(func(req *http.Request) (*http.Response, error) {
+			if got := req.URL.String(); got != dir+"index.json" {
+				t.Fatalf("unexpected catalog request: %s", got)
+			}
+			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(manifest))}, nil
+		})}
+		target := &GitHubTarget{Owner: "example", Repo: "guides", Ref: "v1", Subpath: strings.TrimSuffix(prefix, "/")}
+		m, err := FetchGitHubCatalog(context.Background(), target, client)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := []string{dir + "one.zip", dir + "files/two.zip", root + "files/three.zip"}
+		if len(m.Items) != len(want) {
+			t.Fatalf("got %d items, want %d", len(m.Items), len(want))
+		}
+		for i, url := range want {
+			if got := m.Items[i].URL; got != url {
+				t.Errorf("item %d URL = %q, want %q", i, got, url)
+			}
+		}
 	}
 }
 
